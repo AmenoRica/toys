@@ -12,3 +12,36 @@ strong{display:block;font-size:14px;font-weight:600}
 .description{display:block;font-size:12px;color:#666;margin-top:6px}
 .arrow{margin-left:auto;font-size:20px}
 @media(max-width:600px){main{margin:8px auto;padding:0 6px}}
+
+.shelf header { background: transparent; border: 0; padding: 6px 0 14px; }
+.shelf h1 { font-size: 28px; letter-spacing: -.06em; }
+.shelf nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; border: 0; background: transparent; }
+.shelf .toy { display: grid; grid-template-columns: 1fr auto; gap: 0; padding: 0; border: 1px solid #aaa; background: #fff; }
+.shelf strong { padding: 14px; font-size: 18px; letter-spacing: -.03em; }
+.shelf .arrow { padding-right: 14px; }
+.shelf .toy:hover, .shelf .toy:focus-visible { border-color: #222; background: #f5f5f5; }
+.sample { position: relative; grid-column: 1 / -1; display: grid; place-items: center; height: 138px; overflow: hidden; border-bottom: 1px solid #aaa; }
+.minigame { background: #eadbfa; color: #322740; }
+.keys, .wave, .swatches { display: flex; align-items: center; }
+.keys { gap: 4px; transform: rotate(-8deg); }
+.keys i { display: grid; place-items: center; width: 34px; height: 38px; border: 2px solid; border-bottom-width: 6px; background: #fff9ff; font: bold 22px sans-serif; }
+.keys i:nth-child(2) { transform: translateY(5px); height: 33px; border-bottom-width: 2px; }
+.sounds { background: #cde6d6; color: #254638; }
+.wave { gap: 3px; height: 70px; }
+.wave i { background: currentColor; width: 5px; height: 12%; }
+.wave i:nth-child(3n+2) { height: 43%; }
+.wave i:nth-child(4n) { height: 78%; }
+.wave i:nth-child(5n+1) { height: 25%; }
+.wave i:nth-child(8) { height: 100%; }
+.other { background: #f2e3bf; color: #473b26; }
+.swatches { transform: rotate(-8deg); }
+.swatches i { width: 32px; height: 35px; border: 2px solid; background: #fffaf0; }
+.swatches i + i { margin-left: -2px; background: #dda764; }
+.swatches i:last-child { background: #524631; }
+.cursor { position: absolute; top: 52%; left: 54%; font: bold 38px/1 monospace; color: white; -webkit-text-stroke: 1.4px #332e24; }
+@media (max-width: 600px) {
+  .shelf nav { grid-template-columns: 1fr; gap: 8px; }
+  .shelf .toy { grid-template-columns: 112px 1fr auto; }
+  .sample { grid-column: auto; height: 84px; border-bottom: 0; border-right: 1px solid #aaa; }
+  .keys, .wave, .swatches { scale: .76; }
+}
