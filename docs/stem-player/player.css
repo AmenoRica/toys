@@ -39,3 +39,33 @@ main{max-width:850px;margin:20px auto;padding:0 8px;font-size:13px}header,.tools
 #piano .black.scale-note::after{background:#a6c6cc}
 #piano .tonic::after{width:60%;height:4px}
 
+
+.mobile-track,.loop-step{display:none}
+#trackSheet{border:1px solid #888;border-radius:0;background:#f5f5f5;color:#222;padding:10px 14px calc(12px + env(safe-area-inset-bottom));width:min(100%,480px);max-width:100%;margin:auto auto 0}
+#trackSheet::backdrop{background:#0006}
+.sheet-head{display:flex;justify-content:flex-end}
+#sheetClose,.track-edit button{cursor:pointer}
+#sheetBody{display:grid;gap:10px}
+#sheetBody .name{background:white;border-color:#bbb;height:44px;font-size:16px}
+#sheetBody .swatch,#sheetClose,#sheetBody button{width:44px;height:44px}
+#sheetBody input[type=range]{width:100%;height:44px;accent-color:#333}
+@media(max-width:700px),(pointer:coarse){
+ main{margin:0 auto;padding:8px max(6px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+ header{gap:4px}h1{font-size:18px}
+ .tools,.key-tools{gap:5px}.tools label{gap:3px}
+ .tools :is(input,select),.songs select,.key-tools select{font-size:16px;min-height:44px}
+ .tools button,.home-link,.songs button,.key-tools button,.transport button{min-height:44px}
+ .songs button,.key-tools button{min-width:40px}.home-link{display:inline-flex;align-items:center}
+ #board{--lane:104px}#desk{padding:4px 0}
+ #tracks .lane{padding:0 3px}
+ .mobile-track{display:block;width:100%;min-height:42px;border:0;border-left:4px solid var(--track);background:transparent;text-align:left;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-weight:600;padding:0 4px}
+ .lane>.identity,.lane>.track-edit,.lane .mix input{display:none}
+ .lane .mix{gap:2px}.lane .mix button{flex:1;height:40px}
+ #bars button{min-height:44px}#times{height:26px}
+ .transport{position:fixed;z-index:3;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,850px);padding:5px max(6px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:3px}
+ #play{grid-row:1;grid-column:1}#loop{grid-row:1;grid-column:2}#beatMode{grid-row:1;grid-column:3}#keysToggle{grid-row:1;grid-column:4}
+ .speed{grid-row:2;grid-column:1/3;min-width:0}.speed input{width:100%;min-width:0;height:40px}
+ .loop-step{display:flex;grid-row:2;grid-column:3}.loop-step button{flex:1;min-width:0;padding:2px;font-size:20px}
+ #clock{text-align:right;grid-row:2;grid-column:4}
+ #keyboard{padding:6px}#piano{width:100%}#piano .white{height:84px}#piano .black{height:52px}
+}

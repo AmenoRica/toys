@@ -108,6 +108,8 @@ function refresh(){
   $('empty').hidden=!!tracks.length;$('board').hidden=!tracks.length;
   $('play').disabled=$('loop').disabled=!tracks.length;
   $('loop').setAttribute('aria-pressed',repeating);
+  $('loopBack').disabled=!repeating||first<=0;
+  $('loopForward').disabled=!repeating||startBar(last+loopUnit)>=duration-.000001;
   const barBox=$('bars');barBox.replaceChildren();
   const times=$('times');times.replaceChildren();
   for(let i=0;i<total;i++){
@@ -232,12 +234,13 @@ function addTrack(buffer,filename,saved={}){
   }
   const row=document.createElement('div');row.className='row';
   row.innerHTML='<div class="lane"><div class="identity"><input class="swatch" type="color" aria-label="트랙 색"><input class="name" aria-label="트랙 이름" spellcheck="false"></div><div class="mix"><button>S</button><button>M</button><input type="range" min="0" max="1" step=".01" value="1"></div></div><div class="wave"><canvas></canvas><i hidden></i></div>';
+  const mobileEdit=document.createElement('button');mobileEdit.className='mobile-track';
   const name=row.querySelector('.name'),swatch=row.querySelector('.swatch');
   const slider=row.querySelector('input[type=range]'), buttons=row.querySelectorAll('button');
   let trackName=saved.name||filename.replace(/\.[^.]+$/,'')||filename;
   function applyName(){
     trackName=name.value.trim()||trackName;
-    t.name=trackName;name.value=trackName;name.title=trackName;
+    mobileEdit.textContent=trackName;mobileEdit.setAttribute('aria-label',trackName+' 설정');t.name=trackName;name.value=trackName;name.title=trackName;
     swatch.setAttribute('aria-label',trackName+' 색');
     slider.setAttribute('aria-label',trackName+' 음량');
     buttons.forEach((btn,i)=>{
@@ -262,13 +265,27 @@ function addTrack(buffer,filename,saved={}){
   });
   slider.value=t.volume;slider.oninput=()=>{t.volume=+slider.value;updateMix();};
   t.lane=row.querySelector('.lane');t.canvas=row.querySelector('canvas');t.cursor=row.querySelector('i');
-  row.querySelector('.wave').onclick=e=>{if(e.pointerType==='touch')seekWave(e.clientX);};
+  // Browsers suppress click during native scrolling. Accept touch taps even
+  // when WebKit dispatches the resulting click as a MouseEvent.
+  const wave=row.querySelector('.wave');
+  let touchTap=false;
+  wave.addEventListener('pointerdown',e=>{touchTap=e.pointerType==='touch';});
+  wave.addEventListener('pointercancel',()=>{touchTap=false;});
+  wave.onclick=e=>{if(touchTap)seekWave(e.clientX);touchTap=false;};
   const edit=document.createElement('div');edit.className='track-edit';
   for(const [action,icon,label] of [['up','↑','위로'],['down','↓','아래로'],['delete','×','트랙 삭제']]){
     const button=document.createElement('button');button.textContent=icon;button.title=label;button.setAttribute('aria-label',label);
     button.onclick=()=>trackAction(t,action);edit.append(button);
   }
-  t.lane.append(edit);
+  t.lane.prepend(mobileEdit);t.lane.append(edit);
+  mobileEdit.onclick=()=>{
+    const sheet=$('trackSheet'),body=$('sheetBody');
+    const identity=name.parentElement,mix=slider.parentElement;
+    body.append(identity,slider,edit);
+    sheet.onclose=()=>{mix.before(identity);mix.append(slider);t.lane.append(edit);};
+    sheet.showModal();
+  };
+  edit.addEventListener('click',()=>{if($('trackSheet').open)$('trackSheet').close();});
   tracks.push(t);duration=Math.max(duration,buffer.duration);$('tracks').append(row);updateMix();return t;
 }
 async function loadFiles(files){
@@ -295,6 +312,11 @@ $('files').onchange=e=>loadFiles([...e.target.files]);$('add').onclick=()=>$('fi
 window.ondragover=e=>{e.preventDefault();$('desk').classList.add('drag');};
 window.ondragleave=e=>{if(!e.relatedTarget)$('desk').classList.remove('drag');};
 window.ondrop=e=>{e.preventDefault();$('desk').classList.remove('drag');loadFiles([...e.dataTransfer.files]);};
+$('sheetClose').onclick=()=>$('trackSheet').close();
+$('trackSheet').onclick=e=>{if(e.target===e.currentTarget)$('trackSheet').close();};
+matchMedia('(max-width:700px), (pointer:coarse)').addEventListener('change',()=>{if($('trackSheet').open)$('trackSheet').close();});
+$('loopBack').onclick=()=>moveLoop(-1);
+$('loopForward').onclick=()=>moveLoop(1);
 $('play').onclick=toggle;
 $('loop').onclick=()=>{const was=playing;if(was)stop();repeating=!repeating;if(repeating)position=startBar(first);refresh();if(was)start(position);};
 $('speed').oninput=()=>{
