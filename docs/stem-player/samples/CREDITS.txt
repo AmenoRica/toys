@@ -1,0 +1,4 @@
+tonejs-instruments — Nicholaus P. Brosowsky
+https://github.com/nbrosowsky/tonejs-instruments/tree/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Selected original MP3 recordings; files renamed by MIDI pitch. Original recording credits in sample-source-info.txt.

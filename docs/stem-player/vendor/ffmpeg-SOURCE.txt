@@ -1,0 +1,4 @@
+@ffmpeg/core 0.12.10, distributed without modification.
+Package: https://www.npmjs.com/package/@ffmpeg/core/v/0.12.10
+Source, dependency versions, patches and build scripts: https://github.com/ffmpegwasm/ffmpeg.wasm/tree/main
+License: GPL-2.0-or-later
