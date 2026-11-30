@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나무 오두막 · Splatter</title>
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #000; color: #fff; font: 13px system-ui,sans-serif }
+canvas { display: block; width: 100vw; height: 100dvh; image-rendering: pixelated; touch-action: none; cursor: grab }
+canvas:active { cursor: grabbing }
+canvas:focus { outline: none }
+#status { position: fixed; inset: 45% 0 auto; text-align: center }
+</style>
+<canvas tabindex="0" aria-label="1인칭 오두막 숲"></canvas>
+<div id="status" role="alert" hidden></div>
+<!-- Alternate model: Log cabin by Poly by Google, https://poly.pizza/m/f7uccD5iyz0
+     CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ · Converted to two-color splats. -->
+
+<script type="module">
+try {
+  const response = await fetch("./scene.gz.b64");
+  if (!response.ok) throw Error(String(response.status));
+  const bytes = Uint8Array.from(atob(await response.text()), c => c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const script = document.createElement("script");
+  script.textContent = await new Response(stream).text();
+  document.body.append(script);
+} catch (error) {
+  const message = document.querySelector("#status");
+  message.hidden = false;
+  message.textContent = "장면을 불러올 수 없습니다. " + error.message;
+}
+</script>
+</html>
