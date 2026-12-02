@@ -1,0 +1,240 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drunken Guys · Alpha Demo</title>
+<link rel="preload" href="./assets/fonts/Dovemayo_gothic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Dovemayo;src:url("./assets/fonts/Dovemayo_gothic.woff2") format("woff2");font-weight:400;font-display:swap}
+:root{--hud-left:max(9vw,env(safe-area-inset-left));--rack-width:clamp(170px,26vw,350px);--game-font:Dovemayo,sans-serif}
+button,input,select{font:inherit}
+*{box-sizing:border-box}body{margin:0;background:#84bfc4;color:#fff6db;font:400 20px/1.25 var(--game-font)}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}button,footer{background:#203733df;color:#fff7dc;border:1px solid #f7e7b847;border-radius:16px;padding:9px 16px}button{position:fixed;top:24px;right:24px;cursor:pointer}footer{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:20px;white-space:nowrap;font-size:clamp(16px,1.6vw,20px)}.hint{position:fixed;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;color:#d3d3d3;font-size:18px;font-weight:500;text-shadow:0 1px 2px #222}
+#card-info{position:fixed;pointer-events:none;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 16px);background:#203733ef;color:#fff6db;border-radius:7px;padding:6px 10px;text-align:center;font-size:18px;font-weight:500}
+#card-info strong{display:block;font-size:22px;color:#ffd381}
+body:not([data-screen="play"]) #card-info{display:none}
+.hint kbd{display:inline-block;padding:3px 6px;margin-right:5px;background:#27312fe8;color:#fff;border-radius:4px;font:600 17px var(--game-font);text-shadow:none}
+body.locked::after{content:"";position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:4px;height:4px;background:#bababa;border-radius:50%;box-shadow:0 0 2px #383838;pointer-events:none}footer{pointer-events:none}#charge{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:conic-gradient(#bcbcbc var(--fill),#38383888 0);mask-image:radial-gradient(circle,transparent 53%,#000 56% 68%,transparent 71%);pointer-events:none}.preview-tools{position:fixed;top:24px;left:50%;transform:translateX(-50%);color:#fff7dc;background:#203733ed;border-radius:16px;padding:8px 14px;font-size:18px;text-decoration:none}
+.preview-tools,.preview-help{display:none}.preview-tools button{position:static;padding:5px 10px;border:0}
+.preview .preview-tools,.preview .preview-help{display:flex;gap:8px;align-items:center}.preview-tools a{color:inherit}
+#look-error{position:fixed;bottom:4dvh;left:50%;transform:translateX(-50%);padding:6px 10px;background:#203733ed;color:#fff6db;border-radius:6px;pointer-events:none}
+body:not([data-screen="play"]) #look-error{display:none}
+#net{position:fixed;top:24px;right:24px;color:white;text-shadow:0 1px 3px #223}
+#vitals{position:fixed;left:var(--hud-left);bottom:max(12vh,env(safe-area-inset-bottom));width:min(clamp(264px,32vw,448px),calc((100vw - var(--hud-left) - max(12px,env(safe-area-inset-right))) / var(--stamina-span,1)));display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#stamina-row,#recall,#storms progress{
+ --ink:#26302f;--track:#3a4444;
+ background:var(--track);border:3px solid var(--ink);border-radius:9px 5px 9px 5px;
+ transform:skewX(-8deg);box-shadow:1px 3px 0 var(--ink);overflow:hidden;
+}
+#vitals progress,#storms progress{appearance:none}
+#vitals progress::-webkit-progress-bar,#storms progress::-webkit-progress-bar{background:var(--track)}
+#vitals progress::-webkit-progress-value,#storms progress::-webkit-progress-value{background:var(--paint)}
+#vitals progress::-moz-progress-bar,#storms progress::-moz-progress-bar{background:var(--paint)}
+#recall{width:100%;height:18px;--paint:linear-gradient(#ffeaaf 0 2px,#ffca68 2px)}
+#skewer-notice{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);font:900 clamp(54px,8vw,100px)/1 var(--game-font);white-space:nowrap;color:#ffd381;-webkit-text-stroke:5px #302723;paint-order:stroke fill;text-shadow:0 4px 0 #302723;pointer-events:none}
+body:not([data-screen="play"]) #skewer-notice,.preview #skewer-notice{display:none}
+#stamina-row{
+ display:flex;width:calc(100% * var(--stamina-span,1));height:clamp(36px,4vh,40px);
+}
+#stamina{
+ width:calc(100% / var(--stamina-span,1));min-width:0;height:100%;flex:none;
+ border:0;background:var(--track);--paint:linear-gradient(#bcf6c6 0 3px,#86dd9a 3px);
+}
+#bonus-stamina{flex:1;background:linear-gradient(#a1fff1 0 3px,#24d9ca 3px)}
+#recover:not([hidden]){position:fixed;left:50%;top:60%;transform:translate(-50%,-50%);width:max-content;display:flex;align-items:center;gap:12px;padding:7px 11px;background:#203733ed;border-radius:7px;pointer-events:auto}
+.recover-keys{display:grid;grid-template-columns:repeat(3,30px) 61px;gap:3px}
+.recover-keys button{position:static;width:30px;height:30px;padding:0;border:0;border-radius:4px;background:#fff6db;color:#203733;box-shadow:0 2px 0 #98a998;font:700 19px var(--game-font)}
+.recover-keys button:first-child{grid-column:2}
+.recover-keys button:nth-child(2){grid-column:1}
+.recover-keys button[data-key="Space"]{grid-column:4;grid-row:2;width:100%}
+.recover-spark{position:fixed;left:0;top:0;z-index:12;width:26px;height:5px;pointer-events:none;border-radius:100%;background:linear-gradient(90deg,transparent,#7ee9bc 60%,#fff9d8 90%);transform-origin:right center;filter:drop-shadow(0 0 3px #93f8c2)}
+.recover-keys button:active{transform:translateY(2px);box-shadow:none}
+body:not([data-screen="play"]) #tutorial-task{display:none}
+#rack-objective{align-self:flex-start;color:#fff6db;background:#203733eb;border-radius:5px;padding:5px 10px;word-break:keep-all;font:clamp(22px,2vw,28px)/1.35 var(--game-font)}
+#status-effects:not([hidden]){display:grid;align-self:flex-start;gap:3px;padding:5px 10px;border-radius:5px;background:#203733eb;color:#fff6db;font:clamp(18px,1.6vw,23px)/1.15 var(--game-font)}
+.status-effect:not([hidden]){display:grid;grid-template-columns:1fr 4em;gap:12px;align-items:center}
+.status-effect progress{width:100%;height:9px;border:0;border-radius:4px;overflow:hidden;--track:#475653;--paint:#9cead8}
+.status-effect span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#rack-task.rolling{display:inline-block;color:#ffe59a;animation:objective-roll .13s ease-out infinite}
+@keyframes objective-roll{from{transform:translateY(-.13em)}to{transform:translateY(0)}}
+#rack-objective .objective-tag{color:#ff8888}
+#rack-objective .reward-tag{color:#84c1ff}
+#rack-status{position:relative;width:min(100%,var(--rack-width));pointer-events:none}
+#rack-status canvas{position:static;width:100%;height:auto}
+body:not([data-screen="play"]) #rack-status,.preview #rack-status{display:none}
+.preview #vitals{display:none}
+
+[hidden]{display:none!important}
+body[data-screen="home"] :is(#vitals,#net),body[data-screen="pause"] :is(#vitals,.hint,#charge){display:none}
+#settings,#result{color:#fff6db;background:#203d37f5;border:1px solid #a5c4af;border-radius:18px;padding:clamp(16px,3vw,32px);box-shadow:0 10px 42px #15362e44;max-height:92dvh;overflow:auto}
+#settings label{display:block;margin-bottom:6px}
+#settings button,#result button{position:static;width:100%;border-radius:8px;padding:11px;font:700 22px var(--game-font)}
+#settings #resume{background:#f8ce7d;color:#233c32;margin-top:20px}
+#settings{width:min(300px,90vw)}
+#settings h2{margin:0 0 20px}
+#settings::backdrop{background:#10272166}
+#settings input+label{margin-top:14px}#settings output{float:right}#settings input{width:100%;accent-color:#f8ce7d}
+#quit{margin-top:8px}
+#missile-reticle{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;border:2px solid #ffe781;border-radius:50%;box-shadow:0 0 5px #31210d;pointer-events:none}
+#missile-reticle i{position:absolute;width:12px;height:12px;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #ff7055;box-shadow:0 0 3px #331a0d}
+body:not([data-screen="play"]) #missile-reticle{display:none}
+#nameplates{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#nameplates > span{text-align:center;position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:18px;color:#fff;text-shadow:0 1px 3px #172e29,0 0 3px #172e29;background:#203733cc;border-radius:6px;padding:2px 7px}
+#combat-feed{position:fixed;top:max(12vh,env(safe-area-inset-top));left:var(--hud-left);width:min(27vw,350px);height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;pointer-events:none;font-size:clamp(15px,1.45vw,21px)}
+#combat-feed div{max-width:100%;overflow-wrap:anywhere;padding:4px 9px;color:#fff6db;background:#203733ed;border-left:4px solid #7cd7cd;border-radius:3px}
+#combat-feed div{flex:none;box-sizing:border-box;margin-bottom:4px}
+#combat-feed div:last-child{position:absolute;top:0;left:0;margin:0}
+@keyframes feed-enter{from{transform:translateX(14px);opacity:0}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:no-preference){#combat-feed div{animation:feed-enter .18s ease-out}}
+#combat-feed strong{color:#9de7df}
+#combat-feed strong+strong{color:#ffda89}
+#combat-feed [data-kind="down"]{border-color:#ff998e}
+#combat-feed [data-kind="down"] strong+strong{color:#ffada4}
+body:not([data-screen="play"]) #combat-feed,.preview #combat-feed{display:none}
+#storms{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:var(--hud-left);right:max(9vw,env(safe-area-inset-right));max-width:680px;margin-inline:auto;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#combat-feed:not(:empty) + #storms{max-width:min(680px,calc(100vw - 2 * (var(--hud-left) + min(27vw,350px) + 10px)))}
+@media(max-width:600px){
+ #combat-feed{width:32vw}
+ #combat-feed:not(:empty) + #storms{left:calc(var(--hud-left) + 32vw + 10px);max-width:none}
+}
+#incoming-card{order:1;align-self:center;max-width:100%;padding:6px 12px;border-radius:7px;background:#203733ef;text-align:center;overflow-wrap:anywhere;font-size:clamp(16px,1.8vw,21px)}
+#incoming-card strong{display:block;color:#ffd381;font-size:1.15em}
+#storms label{display:grid;gap:3px;text-align:center;color:#fff6db;font:700 clamp(28px,3vw,38px)/1.1 var(--game-font);-webkit-text-stroke:3px #302133;paint-order:stroke fill;text-shadow:0 3px #302133}
+#storms progress{
+ display:block;width:100%;height:18px;--track:#483349;
+ --paint:linear-gradient(#ffb6ee 0 2px,#e66bcd 2px);
+}
+body:not([data-screen="play"]) #storms,.preview #storms{display:none}
+#nameplates .titles{display:flex;justify-content:center;gap:.35em;font-size:16px}
+#nameplates .titles i{position:relative;display:none;font-style:normal}
+#nameplates .brick-king .brick-title{display:inline;color:#ffa078;text-shadow:0 1px 3px #49290d}
+#nameplates .twisted-fate .fate-title{display:inline;color:#d9a8ff;text-shadow:0 1px 3px #392044}
+#nameplates .skilled-leader .leader-title{display:inline;color:#9acfff;text-shadow:0 1px 3px #193954}
+#nameplates .rope-master .rope-title{display:inline;color:#7cebd4;text-shadow:0 1px 3px #143e38}
+#nameplates .calling{color:#24241f;background:#fff6d6;font-size:24px;text-shadow:none;border-radius:12px;padding:4px 10px}
+body[data-screen="finished"] :is(#vitals,#net,.hint,#charge,footer){display:none}
+#result{position:fixed;inset:0;pointer-events:none;background:none;border:0;box-shadow:none;max-height:none;text-align:center;padding:0}
+#winner-name{position:absolute;inset:max(4dvh,env(safe-area-inset-top)) 12px auto;margin:0;color:#ffe29b;font-size:clamp(32px,6vw,72px);line-height:1.1;text-shadow:0 3px 0 #563b2a,0 0 16px #403024}
+#result button{position:absolute;inset:auto auto max(4dvh,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:min(270px,75vw);padding:12px;color:#29392e;background:#ffda85;border:2px solid #604b31;box-shadow:0 4px 0 #604b31;pointer-events:auto;font-size:clamp(24px,3vw,34px);cursor:pointer}
+#controls-guide dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px}
+#controls-guide dt{color:#ffd381}#controls-guide dd{margin:0}
+#controls-guide p{margin-bottom:0}
+
+dialog.menu-dialog:is(#credits,#settings,#test-notice){
+ position:fixed;inset:0;margin:auto;width:min(410px,calc(100vw - 32px));max-height:90dvh;
+ padding:clamp(20px,4vw,32px);overflow:auto;background:#31544c;color:#fff7df;
+ border:3px solid #283633;border-radius:18px;box-shadow:0 6px #283633;
+}
+.menu-dialog::backdrop,#settings.menu-dialog::backdrop{background:#13262099}
+.menu-dialog h2{margin:0 0 20px;font:700 clamp(32px,5vw,42px)/1.05 var(--game-font);color:#ffd080}
+.menu-dialog button,#settings.menu-dialog button,#credits-open{
+ position:static;width:100%;padding:8px 12px;border:3px solid #283633;border-radius:10px;
+ background:#42645a;color:#fff7df;box-shadow:0 3px #283633;font:700 22px var(--game-font);
+}
+#test-notice button,#credits button,#settings.menu-dialog #resume{background:#ffd080;color:#283633;margin-top:20px}
+.menu-dialog button:hover,#credits-open:hover{filter:brightness(1.08)}
+.menu-dialog button:active,#settings.menu-dialog button:active,#credits-open:active{transform:translateY(3px);box-shadow:none}
+dialog#settings.menu-dialog[open]{
+ display:grid;grid-template-columns:minmax(0,340px) minmax(0,300px);gap:16px;align-items:start;
+ width:min(680px,96vw);padding:6px;border:0;background:transparent;box-shadow:none;
+}
+.pause-panel{padding:clamp(16px,3vw,28px);background:#31544c;border:3px solid #283633;border-radius:18px;box-shadow:0 5px #283633}
+#settings button+button{margin-top:10px}
+#controls-guide{line-height:1.35}#controls-guide dl{margin:0}
+@media(min-width:541px){#controls-guide{order:-1}}
+@media(max-width:540px){dialog#settings.menu-dialog[open]{grid-template-columns:1fr;width:min(400px,94vw)}}
+#charge.throw-ready{background:conic-gradient(#74d393 var(--fill),#38383888 0);animation:throw-ready-flash .3s ease-out}
+#charge.straight-charge{--flash-track:#86daa4}
+@keyframes throw-ready-flash{0%,20%{background:conic-gradient(#b1e6c3 var(--fill),var(--flash-track,#38383888) 0);transform:translate(-50%,-50%) scale(1.09)}100%{transform:translate(-50%,-50%) scale(1)}}
+dialog#test-notice.menu-dialog{width:min(540px,calc(100vw - 32px));word-break:keep-all;overflow-wrap:anywhere}
+#test-notice::backdrop{background:#203733}
+#test-notice .versions{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 16px;color:#e0e7dc;font:400 14px/1.4 system-ui,sans-serif}
+#test-notice h2{margin-bottom:8px;font-size:clamp(27px,5vw,36px)}
+#test-notice p,#test-notice dl{margin:0;font:400 16px/1.55 system-ui,sans-serif}
+#test-notice dt{margin-top:16px;font-weight:700;color:#ffdca2}
+#test-notice dd{margin:3px 0 0}
+#tutorial-task{position:fixed;z-index:4;left:50%;top:61%;transform:translateX(-50%);width:max-content;max-width:min(88vw,34em);padding:.35em .85em;border-radius:6px;background:#203733eb;color:#fff6db;text-align:center;word-break:keep-all;font:clamp(16px,1.6vw,23px)/1.35 var(--game-font);pointer-events:none}
+#title{position:fixed;inset:0;z-index:6;display:grid;align-content:center;justify-items:center;gap:clamp(24px,6vh,54px);background:radial-gradient(ellipse at 50% 44%,#b7e1dc,#7ebfc8 60%,#5095aa)}
+#title h1{margin:0;color:#fff0c9;text-align:center;font:1000 clamp(60px,min(17vw,17vh),150px)/.84 system-ui,sans-serif;letter-spacing:-.07em;-webkit-text-stroke:.07em #283633;paint-order:stroke fill;text-shadow:0 .055em #283633;transform:rotate(-3deg)}
+#title h1 span{display:block}
+#title button{position:static;min-width:8em;padding:.42em 1.1em;color:#283633;background:#ffd080;border:3px solid #283633;border-radius:.45em;box-shadow:0 4px #283633;font:700 clamp(22px,3vw,32px) var(--game-font);cursor:pointer}
+#title button:focus-visible{outline:3px solid white;outline-offset:5px}
+</style><body data-screen="home">
+<dialog id="test-notice" class="menu-dialog" aria-labelledby="test-notice-title">
+ <h2 id="test-notice-title" tabindex="-1" autofocus>테스트에 대한 안내</h2>
+ <!-- Change the game version only on explicit request. Increment the notice version by one for each notice revision. -->
+ <div class="versions"><span>게임 버전 <bdi>alpha 0.0.1</bdi></span><span>안내문 버전 <bdi id="notice-version">3</bdi></span></div>
+ <p>현재 테스트 중인 게임으로, 플레이가 불안정할 수 있습니다. 문제가 생기면 디스코드 <strong>toukedouka</strong>로 문의해 주세요.</p>
+ <dl>
+  <dt>접속 방식</dt>
+  <dd>튜토리얼은 이 브라우저에서 실행됩니다. 웹으로 접속하면 게임 파일을 제공하는 서버에서 다운로드합니다.</dd>
+  <dt>수집되는 정보와 파기 시점</dt>
+  <dd>웹으로 접속할 때 접속 IP 주소, 접속 일시, 기기 및 브라우저 정보가 자동으로 생성되거나 수집될 수 있습니다. 이렇게 생성하거나 수집한 모든 정보는 테스트 종료 즉시 파기할 예정입니다.</dd>
+  <dt>동의를 기억하는 쿠키</dt>
+  <dd>이 브라우저의 쿠키에 동의한 안내문 버전만 저장합니다. 쿠키는 마지막 방문일부터 최대 1년간 유지됩니다. 안내 내용이 바뀌거나 쿠키가 삭제·만료되면 다시 동의를 받습니다.</dd>
+ </dl>
+ <button type="button">동의하기</button>
+</dialog>
+<canvas></canvas><div id="nameplates"></div><div id="missile-reticle" hidden aria-hidden="true"></div>
+<div id="skewer-notice" role="status" hidden>고정됨!</div>
+<div id="combat-feed"></div><div id="storms"><div id="incoming-card" hidden><strong></strong><span></span></div></div><div id="vitals">
+ <progress id="recall" aria-label="의자로 귀환 중" max="1" hidden></progress>
+ <div id="recover" role="group" aria-labelledby="recover-label" hidden>
+  <div class="recover-keys">
+   <button type="button" data-key="KeyW">W</button>
+   <button type="button" data-key="KeyA">A</button>
+   <button type="button" data-key="KeyS">S</button>
+   <button type="button" data-key="KeyD">D</button>
+   <button type="button" data-key="Space">Space</button>
+  </div>
+  <span id="recover-label">연타해서 일어나기</span>
+ </div>
+ <div id="status-effects" aria-label="내 상태이상" hidden></div>
+
+ <div id="rack-objective">
+  <div><span class="objective-tag">[목표]</span> <span id="rack-task">모두가 자기 의자에 올라가기</span></div>
+  <div><span class="reward-tag">[보상]</span> <span id="rack-reward">게임 시작</span></div>
+ </div>
+ <div id="rack-status" role="img" aria-label="내 별 거치대"><canvas width="940" height="320" aria-hidden="true"></canvas></div>
+ <div id="stamina-row">
+  <progress id="stamina" aria-label="스태미너" max="100" value="100"></progress>
+  <span id="bonus-stamina" aria-hidden="true"></span>
+ </div>
+</div><div id="tutorial-task" role="status" hidden></div><div id="charge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="던지기 힘" hidden></div>
+<output id="look-error" hidden>마우스 고정 실패 · 화면을 다시 클릭</output>
+<div id="card-info" hidden><strong></strong><span></span></div><span class="hint" hidden><kbd id="hint-key">E</kbd>카드 잡기</span><main id="title"><h1 lang="en"><span>Drunken</span> <span>Guys</span></h1><button id="start" type="button">시작하기</button></main>
+<section id="result" hidden aria-labelledby="winner-name"><h2 id="winner-name" role="status"></h2><button hidden>다시하기</button></section><dialog id="settings" class="menu-dialog" aria-labelledby="settings-title"><section class="pause-panel"><h2 id="settings-title">Alpha Demo · 튜토리얼</h2><label for="volume">전체 볼륨 <output id="level" for="volume"></output></label><input id="volume" type="range" min="0" max="100" value="75"><label for="mouse-sensitivity">마우스 감도 <output id="mouse-level" for="mouse-sensitivity"></output></label><input id="mouse-sensitivity" type="range" min="25" max="300" step="5" value="100"><button id="resume">계속하기</button><button id="practice-reset">튜토리얼 초기화</button></section><aside id="controls-guide" class="pause-panel"><h2>플레이 안내</h2><dl><dt>WASD / 방향키</dt><dd>이동</dd><dt>Shift / Space</dt><dd>달리기 / 점프</dd><dt>E</dt><dd>집기 · 내려놓기</dd><dt>좌클릭</dt><dd>눌렀다 떼서 던지기</dd><dt>F</dt><dd>카드 사용 · 마시기</dd><dt>Q / B</dt><dd>부르기 / 귀환</dd></dl><p>목표를 달성하고 별 8개를 모으세요. 왕별을 가운데로 옮기면 승리!</p>
+</aside></dialog><script>
+async function enterGame() {
+ const start=document.querySelector('#start');
+ await new Promise(resolve=>start.addEventListener('click',resolve,{once:true}));
+ start.disabled=true;
+ const notice = document.querySelector('#test-notice');
+ const consent = 'drunkenGuysAlphaDemoConsent=' + notice.querySelector('#notice-version').textContent.trim();
+ let accepted = false;
+ try {
+  accepted = document.cookie.split(';').some(cookie => cookie.trim() === consent);
+ } catch {
+  // Ask on each visit when cookies are unavailable.
+ }
+ if (!accepted) {
+  notice.addEventListener('cancel', event => event.preventDefault());
+  notice.showModal();
+  await new Promise(resolve => notice.querySelector('button').addEventListener('click', resolve, {once:true}));
+  notice.close();
+ }
+ try {
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = consent + '; Path=/; Max-Age=31536000; SameSite=Lax' + secure;
+ } catch {
+  // Consent still applies to this visit.
+ }
+ notice.remove();
+ try {
+  start.textContent='불러오는 중…';
+  await import('./demo-19a9d9760ed7.js');
+  document.querySelector('#title').remove();
+ } catch(error) {
+  console.error(error);
+  start.disabled=false;
+  start.textContent='다시 시도';
+  start.onclick=()=>location.reload();
+ }
+}
+enterGame();
+</script></body></html>
