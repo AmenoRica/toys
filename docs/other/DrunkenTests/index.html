@@ -147,6 +147,7 @@ dialog#test-notice.menu-dialog{width:min(540px,calc(100vw - 32px));word-break:ke
 #test-notice h2{margin-bottom:8px;font-size:clamp(27px,5vw,36px)}
 #test-notice p,#test-notice dl{margin:0;font:400 16px/1.55 system-ui,sans-serif}
 #test-notice dt{margin-top:16px;font-weight:700;color:#ffdca2}
+#test-notice #skip-cookie{display:block;width:auto;min-height:32px;margin:5px auto 0;padding:4px 12px;border:0;background:transparent;color:#e0e7dc;box-shadow:none;font:400 14px/1.4 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 #test-notice dd{margin:3px 0 0}
 #tutorial-task{position:fixed;z-index:4;left:50%;top:61%;transform:translateX(-50%);width:max-content;max-width:min(88vw,34em);padding:.35em .85em;border-radius:6px;background:#203733eb;color:#fff6db;text-align:center;word-break:keep-all;font:clamp(16px,1.6vw,23px)/1.35 var(--game-font);pointer-events:none}
 #title{position:fixed;inset:0;z-index:6;display:grid;align-content:center;justify-items:center;gap:clamp(24px,6vh,54px);background:radial-gradient(ellipse at 50% 44%,#b7e1dc,#7ebfc8 60%,#5095aa)}
@@ -158,7 +159,7 @@ dialog#test-notice.menu-dialog{width:min(540px,calc(100vw - 32px));word-break:ke
 <dialog id="test-notice" class="menu-dialog" aria-labelledby="test-notice-title">
  <h2 id="test-notice-title" tabindex="-1" autofocus>테스트에 대한 안내</h2>
  <!-- Change the game version only on explicit request. Increment the notice version by one for each notice revision. -->
- <div class="versions"><span>게임 버전 <bdi>alpha 0.0.1</bdi></span><span>안내문 버전 <bdi id="notice-version">4</bdi></span></div>
+ <div class="versions"><span>게임 버전 <bdi>alpha 0.0.1</bdi></span><span>안내문 버전 <bdi id="notice-version">5</bdi></span></div>
  <p>현재 테스트 중인 게임으로, 플레이가 불안정할 수 있습니다.</p>
  <dl>
   <dt>접속 방식</dt>
@@ -166,9 +167,10 @@ dialog#test-notice.menu-dialog{width:min(540px,calc(100vw - 32px));word-break:ke
   <dt>수집되는 정보와 파기 시점</dt>
   <dd>웹으로 접속할 때 접속 IP 주소, 접속 일시, 기기 및 브라우저 정보가 자동으로 생성되거나 수집될 수 있습니다. 이렇게 생성하거나 수집한 모든 정보는 테스트 종료 즉시 파기할 예정입니다.</dd>
   <dt>동의를 기억하는 쿠키</dt>
-  <dd>이 브라우저의 쿠키에 동의한 안내문 버전만 저장합니다. 쿠키는 마지막 방문일부터 최대 1년간 유지됩니다. 안내 내용이 바뀌거나 쿠키가 삭제·만료되면 다시 동의를 받습니다.</dd>
+  <dd>쿠키에 동의하면 이 브라우저에 안내문 버전을 저장합니다. 쿠키를 거절해도 플레이할 수 있으며, 다음 방문 때 안내문이 다시 표시됩니다. 쿠키는 마지막 방문일부터 최대 1년간 유지됩니다. 안내 내용이 바뀌거나 쿠키가 삭제·만료되면 다시 동의를 받습니다.</dd>
  </dl>
- <button type="button">동의하기</button>
+ <button type="button" value="remember">동의하기</button>
+ <button id="skip-cookie" type="button" value="once">쿠키 수집에만 비동의</button>
 </dialog>
 <canvas></canvas><div id="nameplates"></div><div id="missile-reticle" hidden aria-hidden="true"></div>
 <div id="skewer-notice" role="status" hidden>고정됨!</div>
@@ -215,12 +217,20 @@ async function enterGame() {
  if (!accepted) {
   notice.addEventListener('cancel', event => event.preventDefault());
   notice.showModal();
-  await new Promise(resolve => notice.querySelector('button').addEventListener('click', resolve, {once:true}));
+  accepted = await new Promise(resolve => {
+   for (const button of notice.querySelectorAll('button')) {
+    button.addEventListener('click', () => resolve(button.value === 'remember'), {once:true});
+   }
+  });
   notice.close();
  }
  try {
   const secure = location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = consent + '; Path=/; Max-Age=31536000; SameSite=Lax' + secure;
+  if (accepted) {
+   document.cookie = consent + '; Path=/; Max-Age=31536000; SameSite=Lax' + secure;
+  } else if (document.cookie.split(';').some(cookie => cookie.trim().startsWith('drunkenGuysAlphaDemoConsent='))) {
+   document.cookie = 'drunkenGuysAlphaDemoConsent=; Path=/; Max-Age=0; SameSite=Lax' + secure;
+  }
  } catch {
   // Consent still applies to this visit.
  }
